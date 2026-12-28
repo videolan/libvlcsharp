@@ -93,8 +93,10 @@ namespace LibVLCSharp.Shared.Helpers
             // x86_64 uses a mutable va_list structure. Each formatting call needs its own copy.
 #if ANDROID
             if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
-#else
+#elif NET40 || NETSTANDARD1_1
             if (PlatformHelper.IsLinuxDesktop && PlatformHelper.IsX64BitProcess)
+#else
+            if (PlatformHelper.IsLinuxDesktop && RuntimeInformation.ProcessArchitecture == Architecture.X64)
 #endif
             {
                 return LinuxX64LogCallback(format, args);
