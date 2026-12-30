@@ -26,6 +26,22 @@ namespace LibVLCSharp.Tests
         }
 
         [Test]
+        public void HttpAuthTokenBindingIsAvailable()
+        {
+            var method = NativeBindingAssertions.NativeMethod(typeof(LibVLC), "LibVLCAddHttpAuthToken");
+            NativeBindingAssertions.HasDllImport(method, "libvlc_add_http_auth_token");
+            NativeBindingAssertions.HasParameterTypes(method, typeof(IntPtr), typeof(IntPtr), typeof(IntPtr),
+                typeof(IntPtr[]), typeof(UIntPtr), typeof(IntPtr));
+        }
+
+        [Test]
+        public void AddHttpAuthTokenRejectsNullOriginAndScopes()
+        {
+            Assert.Throws<ArgumentNullException>(() => _libVLC.AddHttpAuthToken(null, "token"));
+            Assert.Throws<ArgumentException>(() => _libVLC.AddHttpAuthToken("https://example.com", "token", null, "read", null));
+        }
+
+        [Test]
         public void RemovedLibVLC3AddInterfaceIsNotExposed()
         {
             Assert.Null(typeof(LibVLC).GetMethod("AddInterface", BindingFlags.Instance | BindingFlags.Public));

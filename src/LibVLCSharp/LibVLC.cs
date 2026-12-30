@@ -82,6 +82,11 @@ namespace LibVLCSharp
             internal static extern void LibVLCSetAppId(IntPtr libVLC, IntPtr id, IntPtr version, IntPtr icon);
 
             [DllImport(Constants.LibraryName, CallingConvention = CallingConvention.Cdecl,
+                EntryPoint = "libvlc_add_http_auth_token")]
+            internal static extern int LibVLCAddHttpAuthToken(IntPtr libVLC, IntPtr origin, IntPtr realm,
+                IntPtr[]? scopes, UIntPtr scopeCount, IntPtr token);
+
+            [DllImport(Constants.LibraryName, CallingConvention = CallingConvention.Cdecl,
                 EntryPoint = "libvlc_log_unset")]
             internal static extern void LibVLCLogUnset(IntPtr libVLC);
 
@@ -379,6 +384,54 @@ namespace LibVLCSharp
 
             MarshalUtils.PerformInteropAndFree(() => Native.LibVLCSetAppId(NativeReference, idUtf8, versionUtf8, iconUtf8),
                 idUtf8, versionUtf8, iconUtf8);
+        }
+
+        /// <summary>
+        /// Adds an HTTP bearer token for an origin, for the lifetime of this LibVLC instance.
+        /// </summary>
+        /// <param name="origin">HTTPS origin URL, e.g. &quot;https://api.example.com:8443&quot;</param>
+        /// <param name="token">bearer token, or null to remove the matching tokens</param>
+        /// <param name="realm">realm the token is valid for, or null to match any realm</param>
+        /// <param name="scopes">scopes granted to the token, or none to match any scope</param>
+        /// <returns>true on success, false on error</returns>
+        /// <remarks>
+        /// <para>The token replaces, scope by scope, any token previously added for the same origin and realm.
+        /// A token added with neither a realm nor scopes replaces all tokens of the origin.</para>
+        /// <para>Basic credentials take precedence over the token if both are available.</para>
+        /// <para>LibVLC 4.0.0 or later.</para>
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">The origin is null.</exception>
+        /// <exception cref="ArgumentException">One of the scopes is null.</exception>
+        public bool AddHttpAuthToken(string origin, string? token, string? realm = null, params string[] scopes)
+        {
+            if (origin == null)
+                throw new ArgumentNullException(nameof(origin));
+            if (scopes != null && Array.IndexOf(scopes, null) >= 0)
+                throw new ArgumentException("Scopes cannot be null", nameof(scopes));
+
+            var originUtf8 = IntPtr.Zero;
+            var tokenUtf8 = IntPtr.Zero;
+            var realmUtf8 = IntPtr.Zero;
+            var scopesUtf8 = new IntPtr[0];
+
+            try
+            {
+                originUtf8 = origin.ToUtf8();
+                tokenUtf8 = token.ToUtf8();
+                realmUtf8 = realm.ToUtf8();
+                scopesUtf8 = scopes.ToUtf8();
+
+                return Native.LibVLCAddHttpAuthToken(NativeReference, originUtf8, realmUtf8,
+                    scopesUtf8.Length == 0 ? null : scopesUtf8, new UIntPtr((uint)scopesUtf8.Length), tokenUtf8) == 0;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(originUtf8);
+                Marshal.FreeHGlobal(tokenUtf8);
+                Marshal.FreeHGlobal(realmUtf8);
+                foreach (var scope in scopesUtf8)
+                    Marshal.FreeHGlobal(scope);
+            }
         }
 
 #if DESKTOP
