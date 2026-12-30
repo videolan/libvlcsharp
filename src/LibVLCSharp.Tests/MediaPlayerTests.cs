@@ -151,6 +151,26 @@ namespace LibVLCSharp.Tests
         }
 
         [Test]
+        public async Task AudioFlushCallbackIsCalledOnStop()
+        {
+            var firstSamples = NewCompletionSource<bool>();
+            var flushed = NewCompletionSource<bool>();
+
+            using var mp = new MediaPlayer(_libVLC);
+            using var media = new Media(LocalAudioFile);
+
+            mp.SetAudioFormat("S16N", 44100, 2);
+            mp.SetAudioCallbacks((data, samples, count, pts) => firstSamples.TrySetResult(true),
+                null, null, data => flushed.TrySetResult(true), null);
+
+            Assert.True(mp.Play(media));
+            Assert.AreSame(firstSamples.Task, await Task.WhenAny(firstSamples.Task, Task.Delay(10000)), "no audio was played");
+
+            Assert.True(await StopWithTimeout(mp));
+            Assert.AreSame(flushed.Task, await Task.WhenAny(flushed.Task, Task.Delay(10000)), "flush callback was not called");
+        }
+
+        [Test]
         public async Task PreviousFrameReportsStatusWithLoadedMedia()
         {
             using var mp = new MediaPlayer(_libVLC);

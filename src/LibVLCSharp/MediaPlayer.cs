@@ -2737,12 +2737,12 @@ namespace LibVLCSharp
         }
 
         [MonoPInvokeCallback(typeof(LibVLCAudioFlushCb))]
-        private static void AudioFlushCallback(IntPtr data, long pts)
+        private static void AudioFlushCallback(IntPtr data)
         {
             var mediaPlayer = MarshalUtils.GetInstance<MediaPlayer>(data);
             if (mediaPlayer?._audioFlushCb != null)
             {
-                mediaPlayer._audioFlushCb(mediaPlayer._audioUserData, pts);
+                mediaPlayer._audioFlushCb(mediaPlayer._audioUserData);
             }
         }
 
@@ -3025,9 +3025,8 @@ namespace LibVLCSharp
         /// <para>stop playback as soon as possible. This typically occurs when the media is stopped.</para>
         /// </summary>
         /// <param name="data">data pointer as passed to libvlc_audio_set_callbacks() [IN]</param>
-        /// <param name="pts">current presentation timestamp</param>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public delegate void LibVLCAudioFlushCb(IntPtr data, long pts);
+        public delegate void LibVLCAudioFlushCb(IntPtr data);
 
         /// <summary>Callback prototype for audio buffer drain.</summary>
         /// <param name="data">data pointer as passed to libvlc_audio_set_callbacks() [IN]</param>
