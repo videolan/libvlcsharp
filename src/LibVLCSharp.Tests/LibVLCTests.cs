@@ -20,6 +20,13 @@ namespace LibVLCSharp.Tests
         }
 
         [Test]
+        public void CreateWithNullOptions([Values] bool enableDebugLogs)
+        {
+            using var libVLC = new LibVLC(enableDebugLogs, null);
+            Assert.AreNotEqual(IntPtr.Zero, libVLC.NativeReference);
+        }
+
+        [Test]
         public void LogObjectBindingIsAvailable()
         {
             NativeBindingAssertions.HasDllImport(typeof(LibVLC), "LibVLCLogGetObject", "libvlc_log_get_object");
