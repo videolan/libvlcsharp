@@ -1,5 +1,6 @@
 LibVLCSharp version 3.10.1
 ==========================
+* [BREAKING CHANGE] Core: the LibVLCAudioFlushCb delegate no longer has a pts argument, matching LibVLC 4.
 * Uno: add support for the WinUI 3 Windows target and a Windows sample head.
 * Android: fix VideoView disposal.
 * UWP: fix native log callback interop.
@@ -8,6 +9,7 @@ LibVLCSharp version 3.10.1
 * Samples and docs: modernize the UWP sample, update stale media URLs.
 * Core: expose LibVLC 4 compilation metadata and playback-rate change notifications.
 * Core: expose the LibVLC 4 downloader API with pause/resume, cancellation and discovery callbacks; add a downloader CLI sample.
+* Core: add LibVLC.AddHttpAuthToken to send HTTP bearer tokens to HTTPS origins with LibVLC 4.
 
 LibVLCSharp version 3.10.0
 ==========================
