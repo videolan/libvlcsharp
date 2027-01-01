@@ -35,6 +35,19 @@ namespace LibVLCSharp.Tests
         }
 
         [Test]
+        public void AddHttpAuthToken()
+        {
+            const string origin = "https://api.example.com:8443";
+
+            Assert.True(_libVLC.AddHttpAuthToken(origin, "token"));
+            Assert.True(_libVLC.AddHttpAuthToken(origin, "token", "realm", "media.read", "keys.read"));
+            Assert.True(_libVLC.AddHttpAuthToken(origin, null, "realm", "media.read"));
+            Assert.True(_libVLC.AddHttpAuthToken(origin, null));
+
+            Assert.False(_libVLC.AddHttpAuthToken("http://api.example.com", "token"), "only HTTPS origins are accepted");
+        }
+
+        [Test]
         public void AddHttpAuthTokenRejectsNullOriginAndScopes()
         {
             Assert.Throws<ArgumentNullException>(() => _libVLC.AddHttpAuthToken(null, "token"));
