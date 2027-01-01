@@ -862,18 +862,8 @@ namespace LibVLCSharp.Uno
         {
             var menuFlyout = GetTracksMenu(sender).Key;
             var id = e?.Id;
-            var toggleMenuFlyoutItem = menuFlyout.Items.OfType<ToggleMenuFlyoutItem>().FirstOrDefault(mi =>
-            {
-                var trackId = (int?)mi.CommandParameter;
-                if(trackId is not null)
-                {
-                    if(int.TryParse(id, out var idd))
-                    {
-                        return idd.Equals(trackId);
-                    }
-                }
-                return false;
-            });
+            var toggleMenuFlyoutItem = menuFlyout.Items.OfType<ToggleMenuFlyoutItem>()
+                .FirstOrDefault(mi => id != null && id.Equals(mi.CommandParameter));
             if(toggleMenuFlyoutItem != null)
                 CheckMenuItem(menuFlyout, toggleMenuFlyoutItem);
         }
